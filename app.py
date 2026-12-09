@@ -1,162 +1,203 @@
-import streamlit as st
-import requests
-import random
-
-st.set_page_config(page_title="Tebak Lagu Suara Asli", page_icon="🎧", layout="centered")
-
-st.markdown("""
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tebak Lagu Suara Asli</title>
 <style>
-div.stButton > button {
-    height: 54px !important;
-    font-size: 16px !important;
-    font-weight: bold !important;
-    border-radius: 10px !important;
-    margin-bottom: 6px !important;
-}
-.audio-panel {
-    background-color: #1e2530;
-    border: 2px solid #ec4899;
-    border-radius: 14px;
-    padding: 16px;
-    text-align: center;
-    margin: 12px 0;
-}
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #12161f; color: #ffffff; display: flex; flex-direction: column; align-items: center; padding: 18px; min-height: 100vh; }
+  .container { width: 100%; max-width: 420px; }
+  h2 { text-align: center; margin-bottom: 14px; font-size: 24px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; background: #1e2530; padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; font-weight: bold; font-size: 16px; }
+  .audio-card { background: #1e2530; border: 2px solid #ec4899; border-radius: 14px; padding: 16px; text-align: center; margin-bottom: 16px; }
+  .audio-card p { margin-bottom: 12px; font-weight: bold; font-size: 15px; color: #f9a8d4; }
+  audio { width: 100%; height: 42px; border-radius: 8px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  button.opt-btn {
+    width: 100%; padding: 15px 14px; font-size: 15px; font-weight: bold;
+    background: #27303f; color: #ffffff; border: 1px solid #3b4659;
+    border-radius: 10px; text-align: left; cursor: pointer; transition: 0.15s;
+  }
+  button.opt-btn:active { transform: scale(0.98); }
+  button.opt-btn.correct { background: #16a34a !important; border-color: #22c55e !important; }
+  button.opt-btn.wrong { background: #dc2626 !important; border-color: #ef4444 !important; }
+  button.opt-btn:disabled { cursor: default; opacity: 0.9; }
+  #msg { margin-top: 14px; padding: 12px; border-radius: 10px; text-align: center; font-weight: bold; display: none; }
+  #next-btn {
+    width: 100%; margin-top: 12px; padding: 15px; font-size: 16px; font-weight: bold;
+    background: #3b82f6; color: #fff; border: none; border-radius: 10px; cursor: pointer; display: none;
+  }
 </style>
-""", unsafe_allow_html=True)
+</head>
+<body>
 
-# Daftar Lagu Populer (Judul Lagu, Nama Penyanyi)
-DAFTAR_LAGU = [
-    ("Hati-Hati di Jalan", "Tulus"),
-    ("Sial", "Mahalini"),
-    ("Komang", "Raim Laode"),
-    ("Monokrom", "Tulus"),
-    ("Melukis Senja", "Budi Doremi"),
-    ("Tak Ingin Usai", "Keisya Levronka"),
-    ("Akad", "Payung Teduh"),
-    ("Laskar Pelangi", "Nidji"),
-    ("Kangen", "Dewa 19"),
-    ("Separuh Aku", "Noah"),
-    ("Dan", "Sheila On 7"),
-    ("Sephia", "Sheila On 7"),
-    ("Evaluasi", "Hindia"),
-    ("Rumah ke Rumah", "Hindia"),
-    ("Bertaut", "Nadin Amizah"),
-    ("Sempurna", "Andra and The Backbone"),
-    ("Shape of You", "Ed Sheeran"),
-    ("Perfect", "Ed Sheeran"),
-    ("Someone You Loved", "Lewis Capaldi"),
-    ("Blinding Lights", "The Weeknd"),
-    ("As It Was", "Harry Styles"),
-    ("Bohemian Rhapsody", "Queen"),
-    ("Welcome to the Black Parade", "My Chemical Romance"),
-    ("Helena", "My Chemical Romance")
-]
+<div class="container">
+  <h2>🎧 Tebak Lagu</h2>
 
-@st.cache_data(ttl=3600)
-def ambil_audio_lagu(judul, penyanyi):
-    """Mengambil link preview audio MP3 30 detik dari iTunes API"""
-    query = f"{judul} {penyanyi}"
-    url = "https://apple.com"
-    params = {"term": query, "media": "music", "entity": "song", "limit": 3}
-    try:
-        res = requests.get(url, params=params, timeout=8)
-        data = res.json()
-        for track in data.get("results", []):
-            preview_url = track.get("previewUrl")
-            if preview_url:
-                return preview_url
-    except Exception:
-        pass
-    return None
+  <div class="top-bar">
+    <div id="lives">❤️❤️❤️❤️❤️</div>
+    <div id="score">Skor: 0</div>
+  </div>
 
-def buat_soal_baru():
-    # Cari lagu yang memiliki link suara aktif
-    kandidat = random.sample(DAFTAR_LAGU, len(DAFTAR_LAGU))
-    lagu_terpilih = None
-    audio_url = None
+  <div class="audio-card">
+    <p id="status-text">⏳ Memuat suara lagu...</p>
+    <audio id="player" controls playsinline></audio>
+  </div>
 
-    for judul, penyanyi in kandidat:
-        link = ambil_audio_lagu(judul, penyanyi)
-        if link:
-            lagu_terpilih = (judul, penyanyi)
-            audio_url = link
-            break
+  <div class="options" id="options-box"></div>
+  <div id="msg"></div>
+  <button id="next-btn" onclick="nextQuestion()">➡️ Lagu Berikutnya</button>
+</div>
 
-    if not lagu_terpilih:
-        st.error("Gagal memuat suara lagu. Periksa koneksi internet Anda lalu muat ulang halaman.")
-        st.stop()
+<script>
+const SONGS = [
+  ["Hati-Hati di Jalan", "Tulus"],
+  ["Sial", "Mahalini"],
+  ["Komang", "Raim Laode"],
+  ["Monokrom", "Tulus"],
+  ["Melukis Senja", "Budi Doremi"],
+  ["Tak Ingin Usai", "Keisya Levronka"],
+  ["Akad", "Payung Teduh"],
+  ["Laskar Pelangi", "Nidji"],
+  ["Kangen", "Dewa 19"],
+  ["Separuh Aku", "Noah"],
+  ["Dan", "Sheila On 7"],
+  ["Sephia", "Sheila On 7"],
+  ["Evaluasi", "Hindia"],
+  ["Bertaut", "Nadin Amizah"],
+  ["Sempurna", "Andra and The Backbone"],
+  ["Shape of You", "Ed Sheeran"],
+  ["Perfect", "Ed Sheeran"],
+  ["Blinding Lights", "The Weeknd"],
+  ["As It Was", "Harry Styles"],
+  ["Welcome to the Black Parade", "My Chemical Romance"],
+  ["Helena", "My Chemical Romance"]
+];
 
-    judul_benar, penyanyi_benar = lagu_terpilih
-    label_benar = f"{judul_benar} - {penyanyi_benar}"
+let score = 0;
+let lives = 5;
+let correctAnswer = "";
+let answered = false;
 
-    # Ambil 3 pengecoh acak
-    semua_lain = [f"{j} - {p}" for j, p in DAFTAR_LAGU if j != judul_benar]
-    pengecoh = random.sample(semua_lain, 3)
+const player = document.getElementById("player");
+const statusText = document.getElementById("status-text");
+const optionsBox = document.getElementById("options-box");
+const msgBox = document.getElementById("msg");
+const nextBtn = document.getElementById("next-btn");
 
-    opsi = pengecoh + [label_benar]
-    random.shuffle(opsi)
+function updateHeader() {
+  document.getElementById("lives").innerText = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 5 - lives));
+  document.getElementById("score").innerText = "Skor: " + score;
+}
 
-    st.session_state.label_benar = label_benar
-    st.session_state.audio_url = audio_url
-    st.session_state.opsi = opsi
-    st.session_state.sudah_jawab = False
-    st.session_state.hasil = ""
+async function fetchPreview(title, artist) {
+  const term = encodeURIComponent(title + " " + artist);
+  const url = "https://apple.com" + term + "&media=music&entity=song&limit=3";
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.results && data.results.length > 0) {
+      for (let item of data.results) {
+        if (item.previewUrl) return item.previewUrl;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
 
-if "skor" not in st.session_state:
-    st.session_state.skor = 0
-if "nyawa" not in st.session_state:
-    st.session_state.nyawa = 5
-if "label_benar" not in st.session_state:
-    with st.spinner("Menyiapkan audio lagu..."):
-        buat_soal_baru()
+async function nextQuestion() {
+  if (lives <= 0) {
+    score = 0;
+    lives = 5;
+    updateHeader();
+  }
 
-st.markdown("<h2 style='text-align:center; margin-bottom:5px;'>🎧 Tebak Lagu</h2>", unsafe_allow_html=True)
+  answered = false;
+  msgBox.style.display = "none";
+  nextBtn.style.display = "none";
+  optionsBox.innerHTML = "";
+  player.pause();
+  player.removeAttribute("src");
+  statusText.innerText = "⏳ Memuat potongan suara lagu...";
 
-col1, col2 = st.columns([2, 1])
-with col1:
-    nyawa_ikon = "❤️" * st.session_state.nyawa + "🖤" * (5 - st.session_state.nyawa)
-    st.markdown(f"**Nyawa:** {nyawa_ikon}")
-with col2:
-    st.metric("Skor", f"{st.session_state.skor} Poin")
+  const shuffled = [...SONGS].sort(() => Math.random() - 0.5);
+  let chosen = null;
+  let audioUrl = null;
 
-if st.session_state.nyawa <= 0:
-    st.error(f"💀 **GAME OVER!** Skor Akhir Anda: **{st.session_state.skor} Poin**")
-    if st.button("🔄 Main Lagi dari Awal", use_container_width=True):
-        st.session_state.skor = 0
-        st.session_state.nyawa = 5
-        buat_soal_baru()
-        st.rerun()
-    st.stop()
+  for (let [title, artist] of shuffled) {
+    const link = await fetchPreview(title, artist);
+    if (link) {
+      chosen = [title, artist];
+      audioUrl = link;
+      break;
+    }
+  }
 
-# Pemutar Audio Suara Asli (Tanpa Clue Teks)
-st.markdown("<div class='audio-panel'>🔊 <b>Putar suara di bawah dan tebak judul lagunya!</b></div>", unsafe_allow_html=True)
-st.audio(st.session_state.audio_url, format="audio/mp4")
+  if (!chosen) {
+    statusText.innerText = "❌ Gagal memuat audio. Cek koneksi internet lalu ketuk Lanjut.";
+    nextBtn.style.display = "block";
+    return;
+  }
 
-# 4 Pilihan Jawaban (A, B, C, D)
-huruf = ["A", "B", "C", "D"]
-for idx, pilihan in enumerate(st.session_state.opsi):
-    if st.button(
-        f"{huruf[idx]}.  {pilihan}",
-        key=f"btn_{idx}_{st.session_state.label_benar}",
-        disabled=st.session_state.sudah_jawab,
-        use_container_width=True
-    ):
-        st.session_state.sudah_jawab = True
-        if pilihan == st.session_state.label_benar:
-            st.session_state.skor += 10
-            st.session_state.hasil = "benar"
-        else:
-            st.session_state.nyawa -= 1
-            st.session_state.hasil = "salah"
-        st.rerun()
+  correctAnswer = chosen[0] + " - " + chosen[1];
+  player.src = audioUrl;
+  statusText.innerText = "🔊 Tekan Play di bawah & tebak judul lagunya!";
 
-if st.session_state.sudah_jawab:
-    if st.session_state.hasil == "benar":
-        st.success(f"🎉 **TEPAT!** Lagu ini adalah **{st.session_state.label_benar}** (+10 Poin)")
-    else:
-        st.error(f"❌ **SALAH!** Jawaban yang benar adalah **{st.session_state.label_benar}**")
+  const distractors = SONGS
+    .filter(s => s[0] !== chosen[0])
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3)
+    .map(s => s[0] + " - " + s[1]);
 
-    if st.button("➡️ Lagu Berikutnya", use_container_width=True):
-        with st.spinner("Memuat lagu berikutnya..."):
-            buat_soal_baru()
-        st.rerun()
+  const choices = [...distractors, correctAnswer].sort(() => Math.random() - 0.5);
+  const letters = ["A", "B", "C", "D"];
+
+  choices.forEach((choice, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.innerText = letters[idx] + ".  " + choice;
+    btn.onclick = () => checkAnswer(btn, choice);
+    optionsBox.appendChild(btn);
+  });
+}
+
+function checkAnswer(selectedBtn, choice) {
+  if (answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll(".opt-btn");
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.innerText.includes(correctAnswer)) b.classList.add("correct");
+  });
+
+  msgBox.style.display = "block";
+  if (choice === correctAnswer) {
+    score += 10;
+    msgBox.style.background = "#14532d";
+    msgBox.style.color = "#86efac";
+    msgBox.innerText = "🎉 BENAR! +10 Poin";
+  } else {
+    lives -= 1;
+    selectedBtn.classList.add("wrong");
+    msgBox.style.background = "#7f1d1d";
+    msgBox.style.color = "#fca5a5";
+    msgBox.innerText = "❌ SALAH! Jawabannya: " + correctAnswer;
+  }
+
+  updateHeader();
+
+  if (lives <= 0) {
+    nextBtn.innerText = "🔄 Game Over! Main Lagi dari Awal";
+  } else {
+    nextBtn.innerText = "➡️ Lagu Berikutnya";
+  }
+  nextBtn.style.display = "block";
+}
+
+updateHeader();
+nextQuestion();
+</script>
+</body>
+</html>
