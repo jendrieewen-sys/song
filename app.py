@@ -27,8 +27,7 @@ game_html = """<!DOCTYPE html>
   button.opt.ok { background: #16a34a !important; border-color: #22c55e !important; }
   button.opt.no { background: #dc2626 !important; border-color: #ef4444 !important; }
   #msg { margin-top: 12px; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold; display: none; }
-  #nxt { width: 100%; margin-top: 10px; padding: 13px; font-size: 15px; font-weight: bold; background: #3b82f6; color: #fff; border: none; border-radius: 9px; cursor: pointer; display: none; }
-  .back-btn { width: 100%; margin-top: 10px; padding: 10px; font-size: 13px; font-weight: bold; background: transparent; color: #94a3b8; border: 1px solid #334155; border-radius: 8px; cursor: pointer; }
+  .back-btn { width: 100%; margin-top: 12px; padding: 10px; font-size: 13px; font-weight: bold; background: transparent; color: #94a3b8; border: 1px solid #334155; border-radius: 8px; cursor: pointer; }
   .summary { background: #1e2530; border: 2px solid #22c55e; border-radius: 14px; padding: 24px 16px; text-align: center; margin-top: 10px; }
   .summary h3 { color: #4ade80; font-size: 22px; margin-bottom: 12px; }
   .summary p { font-size: 16px; margin-bottom: 8px; line-height: 1.5; }
@@ -66,7 +65,6 @@ game_html = """<!DOCTYPE html>
       </div>
       <div class="opts" id="op"></div>
       <div id="msg"></div>
-      <button id="nxt" onclick="nextQ()">➡️ Lagu Berikutnya</button>
       <button class="back-btn" onclick="backToMenu()">⬅️ Ganti Genre</button>
     </div>
 
@@ -114,8 +112,8 @@ const SONG_BANK = {
   ]
 };
 
-let currentGenre = "rock", activeSongs = [], queue = [], totalSongs = 20, currentNum = 0, correctCount = 0, score = 0, ans = "", done = false;
-const pl = document.getElementById("pl"), st = document.getElementById("st"), op = document.getElementById("op"), msg = document.getElementById("msg"), nxt = document.getElementById("nxt");
+let currentGenre = "rock", activeSongs = [], queue = [], totalSongs = 20, currentNum = 0, correctCount = 0, score = 0, ans = "", done = false, autoTimer = null;
+const pl = document.getElementById("pl"), st = document.getElementById("st"), op = document.getElementById("op"), msg = document.getElementById("msg");
 
 function selectGenre(genre) {
   currentGenre = genre;
@@ -126,6 +124,7 @@ function selectGenre(genre) {
 }
 
 function backToMenu() {
+  clearTimeout(autoTimer);
   pl.pause();
   pl.removeAttribute("src");
   document.getElementById("game-wrapper").style.display = "none";
@@ -133,6 +132,7 @@ function backToMenu() {
 }
 
 function startNewSession() {
+  clearTimeout(autoTimer);
   queue = [...activeSongs].sort(() => Math.random() - 0.5);
   totalSongs = activeSongs.length;
   currentNum = 0;
@@ -151,6 +151,7 @@ function updHeader() {
 }
 
 function showSummary() {
+  clearTimeout(autoTimer);
   pl.pause();
   document.getElementById("game-area").style.display = "none";
   const endArea = document.getElementById("end-area");
@@ -187,7 +188,6 @@ async function nextQ() {
 
   done = false;
   msg.style.display = "none";
-  nxt.style.display = "none";
   op.innerHTML = "";
   pl.pause();
   pl.removeAttribute("src");
@@ -234,29 +234,32 @@ async function nextQ() {
 function check(btn, c) {
   if (done) return;
   done = true;
-document.querySelectorAll(".opt").forEach(b => {
-b.disabled = true;
-if (b.innerText.includes(ans)) b.classList.add("ok");
-});
-msg.style.display = "block";
-if (c === ans) {
-correctCount++;
-score += 10;
-msg.style.background = "#14532d";
+
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if (b.innerText.includes(ans)) b.classList.add("ok");
+  });
+
+  msg.style.display = "block";
+  if (c === ans) {
+    correctCount++;
+    score += 10;
+    msg.style.background = "#14532d";
 msg.style.color = "#86efac";
-msg.innerText = "🎉 BENAR! +10 Poin";
+msg.innerText = "Hoki aja lu😏 (+10 Poin)";
 } else {
 btn.classList.add("no");
 msg.style.background = "#7f1d1d";
 msg.style.color = "#fca5a5";
-msg.innerText = "❌ SALAH! Jawaban: " + ans;
+msg.innerText = "Salah Mulu Lu😜 | Jawaban: " + ans;
 }
 updHeader();
-nxt.innerText = queue.length === 0 ? "🏁 Lihat Hasil Akhir" : "➡️ Lagu Berikutnya";
-nxt.style.display = "block";
+autoTimer = setTimeout(() => {
+nextQ();
+}, 1500);
 }
 </script>
 </body>
 </html>
 """
-components.html(game_html, height=650)
+components.html(game_html, height=620)
