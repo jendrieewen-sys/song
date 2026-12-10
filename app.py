@@ -52,23 +52,41 @@ game_html = """<!DOCTYPE html>
 
 <script>
 const SONGS = [
-  // 18 Lagu Awal
-  ["Hati-Hati di Jalan", "Tulus"], ["Sial", "Mahalini"], ["Komang", "Raim Laode"],
-  ["Monokrom", "Tulus"], ["Melukis Senja", "Budi Doremi"], ["Tak Ingin Usai", "Keisya Levronka"],
-  ["Akad", "Payung Teduh"], ["Laskar Pelangi", "Nidji"], ["Kangen", "Dewa 19"],
-  ["Separuh Aku", "Noah"], ["Dan", "Sheila On 7"], ["Sephia", "Sheila On 7"],
-  ["Evaluasi", "Hindia"], ["Bertaut", "Nadin Amizah"], ["Sempurna", "Andra and The Backbone"],
-  ["Shape of You", "Ed Sheeran"], ["Perfect", "Ed Sheeran"], ["Blinding Lights", "The Weeknd"],
+  // Green Day (7 Lagu)
+  ["American Idiot", "Green Day"], ["Boulevard of Broken Dreams", "Green Day"],
+  ["Wake Me Up When September Ends", "Green Day"], ["21 Guns", "Green Day"],
+  ["Basket Case", "Green Day"], ["Good Riddance (Time of Your Life)", "Green Day"],
+  ["Holiday", "Green Day"],
 
-  // 22 Lagu Tambahan (Pop Indonesia & Barat Hits)
-  ["Interaksi", "Tulus"], ["Manusia Kuat", "Tulus"], ["Bohongi Hati", "Mahalini"],
-  ["Sisa Rasa", "Mahalini"], ["Pesan Terakhir", "Lyodra"], ["Sang Dewi", "Lyodra"],
-  ["Tiara", "Raffa Affar"], [" Runtuh", "Feby Putri"], ["Janji Setia", "Tiara Andini"],
-  ["Merasa Indah", "Tiara Andini"], ["Pupus", "Dewa 19"], ["Risalah Hati", "Dewa 19"],
-  ["Yang Terdalam", "Noah"], ["Mungkin Nanti", "Peterpan"], ["Zona Nyaman", "Fourtwnty"],
-  ["To the Bone", "Pamungkas"], ["Kenangan Manis", "Pamungkas"], ["Kukira Kau Rumah", "Amigdala"],
-  ["Someone You Loved", "Lewis Capaldi"], ["As It Was", "Harry Styles"],
-  ["Stay", "The Kid LAROI & Justin Bieber"], ["Cruel Summer", "Taylor Swift"]
+  // My Chemical Romance / MCR (7 Lagu)
+  ["Welcome to the Black Parade", "My Chemical Romance"], ["Helena", "My Chemical Romance"],
+  ["I'm Not Okay (I Promise)", "My Chemical Romance"], ["Teenagers", "My Chemical Romance"],
+  ["Famous Last Words", "My Chemical Romance"], ["I Don't Love You", "My Chemical Romance"],
+  ["The Ghost of You", "My Chemical Romance"],
+
+  // Avenged Sevenfold / A7X (7 Lagu)
+  ["Dear God", "Avenged Sevenfold"], ["A Little Piece of Heaven", "Avenged Sevenfold"],
+  ["Nightmare", "Avenged Sevenfold"], ["Bat Country", "Avenged Sevenfold"],
+  ["Afterlife", "Avenged Sevenfold"], ["Hail to the King", "Avenged Sevenfold"],
+  ["So Far Away", "Avenged Sevenfold"],
+
+  // Adele (7 Lagu)
+  ["Hello", "Adele"], ["Someone Like You", "Adele"],
+  ["Rolling in the Deep", "Adele"], ["Easy On Me", "Adele"],
+  ["Set Fire to the Rain", "Adele"], ["When We Were Young", "Adele"],
+  ["Skyfall", "Adele"],
+
+  // Billie Eilish (7 Lagu)
+  ["bad guy", "Billie Eilish"], ["Birds of a Feather", "Billie Eilish"],
+  ["lovely", "Billie Eilish"], ["Happier Than Ever", "Billie Eilish"],
+  ["when the party's over", "Billie Eilish"], ["ocean eyes", "Billie Eilish"],
+  ["What Was I Made For?", "Billie Eilish"],
+
+  // Radiohead (7 Lagu)
+  ["Creep", "Radiohead"], ["No Surprises", "Radiohead"],
+  ["Karma Police", "Radiohead"], ["High and Dry", "Radiohead"],
+  ["Fake Plastic Trees", "Radiohead"], ["Paranoid Android", "Radiohead"],
+  ["Exit Music (For a Film)", "Radiohead"]
 ];
 
 let queue = [], totalSongs = SONGS.length, currentNum = 0, correctCount = 0, score = 0, ans = "", done = false;
