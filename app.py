@@ -246,17 +246,17 @@ function check(btn, c) {
     score += 10;
     msg.style.background = "#14532d";
 msg.style.color = "#86efac";
-msg.innerText = "Hoki aja lu😏 (+10 Poin)";
+msg.innerText = "HOKI LO (+10 Poin)";
 } else {
 btn.classList.add("no");
 msg.style.background = "#7f1d1d";
 msg.style.color = "#fca5a5";
-msg.innerText = "Salah Mulu Lu😜 | Jawaban: " + ans;
+msg.innerText = "CUPU BAT LO | Jawaban: " + ans;
 }
 updHeader();
 autoTimer = setTimeout(() => {
 nextQ();
-}, 1500);
+}, 2500);
 }
 </script>
 </body>
